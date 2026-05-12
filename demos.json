@@ -1,0 +1,14 @@
+{
+  "closetpro-invoicing": {
+    "start": "Starting ClosetPro invoice automation...",
+    "fetch_orders": "Checking Google Sheet for recent ClosetPro orders...",
+    "orders_found": "Found {n} orders ready to process",
+    "load_terms": "Loading payment terms...",
+    "load_customers": "Connecting to QuickBooks customer database...",
+    "processing_order": "Order {i} of {n}: {customerName} — querying Celero...",
+    "order_complete": "Order {i} of {n}: {customerName} — invoice ${amount} created{paymentNote}",
+    "update_sheet": "Updating spreadsheet status...",
+    "send_report": "Sending summary report...",
+    "complete": "✓ Done. {invoiceCount} invoices, {paymentCount} payments applied."
+  }
+}

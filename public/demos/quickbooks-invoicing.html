@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ClosetPro → QuickBooks Invoice Automation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-8">
+  <div class="w-full max-w-3xl">
+    <h1 class="text-3xl font-semibold mb-2">ClosetPro → QuickBooks Invoice Automation</h1>
+    <p class="text-slate-400 mb-8">Click Start to run the workflow.</p>
+
+    <button id="startBtn"
+      class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold px-6 py-3 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed">
+      ▶ Start Automation
+    </button>
+
+    <div id="logContainer"
+      class="mt-8 bg-slate-950 border border-slate-800 rounded-lg p-6 font-mono text-sm h-96 overflow-y-auto">
+      <div class="text-slate-600">Waiting to start...</div>
+    </div>
+  </div>
+
+  <script>
+    const DEMO_ID = 'closetpro-invoicing';
+    const N8N_WEBHOOK_URL = 'https://designable.app.n8n.cloud/webhook/closetpro';
+
+    const startBtn = document.getElementById('startBtn');
+    const logContainer = document.getElementById('logContainer');
+    let eventSource = null;
+
+    function appendLog(text, isDone = false) {
+      const line = document.createElement('div');
+      line.className = isDone ? 'text-emerald-400 mt-1' : 'text-slate-200 mt-1';
+      line.textContent = text;
+      logContainer.appendChild(line);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    startBtn.addEventListener('click', async () => {
+      startBtn.disabled = true;
+      logContainer.innerHTML = '';
+
+      eventSource = new EventSource(`/stream/${DEMO_ID}`);
+
+      eventSource.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        const isComplete = data.stepId === 'complete';
+        appendLog(data.message, isComplete);
+        if (isComplete) {
+          eventSource.close();
+          setTimeout(() => { startBtn.disabled = false; }, 1500);
+        }
+      };
+
+      eventSource.onerror = () => {
+        appendLog('— connection lost —');
+        startBtn.disabled = false;
+      };
+
+      try {
+        await fetch(N8N_WEBHOOK_URL, { method: 'GET' });
+      } catch (err) {
+        appendLog('Failed to trigger workflow: ' + err.message);
+        startBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "closetpro-invoicing": {
     "webhook": {
-      "url": "https://designable.app.n8n.cloud/webhook/closetpro",
+      "url": "https://designable.app.n8n.cloud/webhook/e6777949-c041-467d-8928-5f3b74fbbd61",
       "method": "GET"
     },
     "messages": {

@@ -34,13 +34,28 @@ app.get('/stream/:demoId', (req, res) => {
   });
 });
 
+// Browser hits this to start a demo — server proxies to N8N (avoids CORS)
+app.post('/trigger/:demoId', async (req, res) => {
+  const { demoId } = req.params;
+  const config = messages[demoId]?.webhook;
+  if (!config?.url) {
+    return res.status(404).json({ error: `No webhook configured for ${demoId}` });
+  }
+  try {
+    const r = await fetch(`/trigger/${DEMO_ID}`, { method: 'POST' });
+    res.json({ ok: r.ok, status: r.status });
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
 // N8N pings here between workflow steps
 app.post('/step', (req, res) => {
   const { demoId, stepId } = req.body;
   if (!demoId || !stepId) {
     return res.status(400).json({ error: 'demoId and stepId required' });
   }
-  const template = messages[demoId]?.[stepId];
+  const template = messages[demoId]?.messages?.[stepId];ages[demoId]?.[stepId];
 if (!template) {
   return res.status(404).json({ error: `No message for ${demoId}/${stepId}` });
 }

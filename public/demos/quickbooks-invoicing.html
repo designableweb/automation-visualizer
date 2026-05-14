@@ -23,7 +23,6 @@
 
   <script>
     const DEMO_ID = 'closetpro-invoicing';
-    const N8N_WEBHOOK_URL = 'https://designable.app.n8n.cloud/webhook/closetpro';
 
     const startBtn = document.getElementById('startBtn');
     const logContainer = document.getElementById('logContainer');
@@ -59,7 +58,7 @@
       };
 
       try {
-        await fetch(N8N_WEBHOOK_URL, { method: 'GET' });
+        await fetch(`/trigger/${DEMO_ID}`, { method: 'POST' });
       } catch (err) {
         appendLog('Failed to trigger workflow: ' + err.message);
         startBtn.disabled = false;

@@ -42,7 +42,7 @@ app.post('/trigger/:demoId', async (req, res) => {
     return res.status(404).json({ error: `No webhook configured for ${demoId}` });
   }
   try {
-    const r = await fetch(`/trigger/${DEMO_ID}`, { method: 'POST' });
+    const r = await fetch(config.url, { method: config.method || 'POST' });
     res.json({ ok: r.ok, status: r.status });
   } catch (err) {
     res.status(502).json({ error: err.message });
@@ -55,16 +55,16 @@ app.post('/step', (req, res) => {
   if (!demoId || !stepId) {
     return res.status(400).json({ error: 'demoId and stepId required' });
   }
-  const template = messages[demoId]?.messages?.[stepId];ages[demoId]?.[stepId];
-if (!template) {
-  return res.status(404).json({ error: `No message for ${demoId}/${stepId}` });
-}
-const vars = req.body.vars || {};
-const message = template.replace(/\{(\w+)\}/g, (_, key) =>
-  vars[key] !== undefined ? vars[key] : `{${key}}`
-);
-const subscribers = clients[demoId] || [];
-const payload = JSON.stringify({ stepId, message, ts: Date.now() });
+  const template = messages[demoId]?.messages?.[stepId];
+  if (!template) {
+    return res.status(404).json({ error: `No message for ${demoId}/${stepId}` });
+  }
+  const vars = req.body.vars || {};
+  const message = template.replace(/\{(\w+)\}/g, (_, key) =>
+    vars[key] !== undefined ? vars[key] : `{${key}}`
+  );
+  const subscribers = clients[demoId] || [];
+  const payload = JSON.stringify({ stepId, message, ts: Date.now() });
   subscribers.forEach(c => c.write(`data: ${payload}\n\n`));
   res.json({ ok: true, sent: subscribers.length });
 });
